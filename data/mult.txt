@@ -1,0 +1,13 @@
+10
+1x=a
+0
+
+    q0      q1      q2      q3      q4      q5      q6      q7      q8
+1   q0 1 R  q2 a R  q2 1 L  q4 a R  q4 1 R  _       _       q2 a R  _
+x   q1 x R  _       q3 x L  _       q4 x R  _       q7 x R  _       q9 x N
+=   _       _       q2 = L  _       q4 = R  _       _       q8 = L  _
+a   _       _       q2 a L  q3 a L  q4 a R  _       q6 1 R  q7 a R  q8 1 L
+_   q0 _ R  _       _       q6 _ R  q5 1 R  q2 _ L  _       _       _
+
+111x11=
+0

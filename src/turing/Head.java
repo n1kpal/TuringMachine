@@ -1,6 +1,6 @@
 package turing;
 
-class Head {
+public class Head {
     private int position;
     private Tape tape;
     
@@ -44,7 +44,9 @@ class Head {
      * @param chr устанавливаемый символ
      */
     public void setChar(char chr) {
-        tape.cells.put(position, chr);
+        if (chr != '_') {
+            tape.cells.put(position, chr);
+        }
     }
 
     /**
