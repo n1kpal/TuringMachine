@@ -1,22 +1,50 @@
 import turing.Executor;
 
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Sum");
-        Executor a = new Executor(Executor.makeProgram("data/sum.txt"));
-        a.executeAll();
-        System.out.println(a.getTape());
-        System.out.println();
+        Scanner scan = new Scanner(System.in);
 
-        System.out.println("Sub");
-        a = new Executor(Executor.makeProgram("data/sub.txt"));
-        a.executeAll();
-        System.out.println(a.getTape());
-        System.out.println();
+        System.out.println("Введите входной файл");
+        String inputPath = scan.next();
 
-        System.out.println("Mult");
-        a = new Executor(Executor.makeProgram("data/mult.txt"));
-        a.executeAll();
-        System.out.println(a.getTape());
+        System.out.println("Введите выходной файл");
+        String outputPath = scan.next();
+
+        System.out.println("Куда записывать протокол работы? (введите 'console' или путь файла)");
+        String logPath = scan.next();
+
+        boolean inFile = true;
+        if (logPath.equals("console")) {
+            inFile = false;
+        }
+
+        scan.close();
+
+        try {
+            Executor a = new Executor(Executor.makeProgram(inputPath));
+            a.executeAll();
+            a.printTapeInConsole();
+            a.saveRes(outputPath);
+        } catch (Exception e) {
+            String errorMessage = "Ошибка: " + e.getMessage();
+            System.err.println(errorMessage);
+            writeToFile(outputPath, errorMessage);
+        }
+    }
+
+    private static void writeToFile(String outputPath, String text) {
+        try (PrintWriter out = new PrintWriter(outputPath)) {
+            out.println(text);
+        } catch (IOException ioException) {
+            System.err.println("Не удалось записать сообщение в файл " + outputPath + ": " + ioException.getMessage());
+        }
     }
 }
+
+
+// data/input/sum.txt
+// data/output/sum_res.txt

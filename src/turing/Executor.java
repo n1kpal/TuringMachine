@@ -2,6 +2,7 @@ package turing;
 
 import java.util.Scanner;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.nio.file.Path;
 
 public class Executor {
@@ -19,7 +20,7 @@ public class Executor {
      * 
      * @return true в случае упеха и false если такой команды нет
      */
-    public boolean execute() {
+    private boolean execute() {
         if (curState == program.finishState) return true;
         Command curCommand = program.getCommand(curState);
         if (curCommand == null) return false;
@@ -41,11 +42,15 @@ public class Executor {
      * 
      * @return true если завершился переходом на состояние завершения и false при попытке выполнить несуществующую команду.
      */
-    public boolean executeAll() {
+    public void executeAll() {
         while (curState != program.finishState) {
-            if (!execute()) return false;
+            if (!execute()) {
+                Character curChar = program.head.getChar();
+                char displayChar = (curChar == null) ? '_' : curChar;
+                    throw new IllegalStateException("не найдена команда для состояния q" + curState + " и символа '" + displayChar + "'"
+                );
+            }
         }
-        return true;
     }
 
     /**
@@ -68,7 +73,7 @@ public class Executor {
      * 1+=a
      * 0
      *
-     *    q0      q1      q2
+     *     q0      q1      q2
      * 1   q1 a R  q1 1 R  q2 1 L
      * +   q0 + R  q1 + R  q2 + L
      * =   q3 = N  q1 = R  q2 = L
@@ -79,6 +84,8 @@ public class Executor {
      * 0
      * ==========================
      * </pre>
+     * Порядок столбцов обязательно должен быть таким как в примере.
+     * Для завершения программы нужно перевести исполнителя в самое посследнее состояние.
      * 
      * @param inputPath путь к входному файлу
      * @return объект Program сконструированный на основе содержания входного файла.
@@ -88,8 +95,18 @@ public class Executor {
             CommandTable table = new CommandTable();
 
             int quanitiStates = scan.nextInt();
+            if (quanitiStates <= 0) {
+                throw new IllegalArgumentException("Количество состояний должно быть больше 0");
+            }
+
             String alp = scan.next();
+            String validChars = alp + "_";
+
             int startState = scan.nextInt();
+            if (startState < 0 || startState >= quanitiStates) {
+                throw new IllegalArgumentException("Начальное состояние " + startState + " вне диапазона [0, " + (quanitiStates - 1) + "]");
+            }
+
             scan.nextLine();
             scan.nextLine();
             scan.nextLine();
@@ -97,7 +114,11 @@ public class Executor {
             String temp;
             char curChr;
             for (int i = 0; i <= alp.length(); i++) {
-                curChr = scan.next().charAt(0);
+                temp = scan.next();
+                if (temp.length() != 1 || validChars.indexOf(temp.charAt(0)) == -1) {
+                    throw new IllegalArgumentException("Символ '" + temp + "' отсутствует в алфавите");
+                }
+                curChr = temp.charAt(0);
 
                 for (int j = 0; j < quanitiStates - 1; j++) {
                     temp = scan.next();
@@ -106,11 +127,19 @@ public class Executor {
                     }
 
                     StateChar curKey = new StateChar(j, curChr);
-                    
-                    int stateCom = Integer.parseInt(temp.substring(1));
-                    char chrCom = scan.next().charAt(0);
-                    Direction dir = Direction.L;
 
+                    int stateCom = Integer.parseInt(temp.substring(1));
+                    if (stateCom < 0 || stateCom >= quanitiStates) {
+                        throw new IllegalArgumentException("Состояние " + stateCom + " вне диапазона [0, " + (quanitiStates - 1) + "]");
+                    }
+
+                    temp = scan.next();
+                    if (temp.length() != 1 || validChars.indexOf(temp.charAt(0)) == -1) {
+                        throw new IllegalArgumentException("Символ '" + temp + "' отсутствует в алфавите");
+                    }
+                    char chrCom = temp.charAt(0);
+
+                    Direction dir;
                     temp = scan.next();
                     if (temp.equals("L")) {
                         dir = Direction.L;
@@ -118,6 +147,8 @@ public class Executor {
                         dir = Direction.R;
                     } else if (temp.equals("N")) {
                         dir = Direction.N;
+                    } else {
+                        throw new IllegalArgumentException("Неизвестное направление сдвига: " + temp);
                     }
 
                     Command curCommand = new Command(stateCom, chrCom, dir);
@@ -126,17 +157,47 @@ public class Executor {
                 }
             }
 
-            return new Program(table, new Tape(scan.next()), scan.nextInt(), startState, quanitiStates - 1);
+            String tapeStr = scan.next();
+            for (int i = 0; i < tapeStr.length(); i++) {
+                if (validChars.indexOf(tapeStr.charAt(i)) == -1) {
+                    throw new IllegalArgumentException("Символ '" + tapeStr.charAt(i) + "' отсутствует в алфавите");
+                }
+            }
 
-        } catch(IOException e) {
-            System.err.println("Coldn't open input file");
+            return new Program(table, new Tape(tapeStr), scan.nextInt(), startState, quanitiStates - 1);
+
+        } catch (IOException e) {
+            System.err.println("Не получилось открыть файл " + inputPath);
             System.exit(1);
         }
 
         return null;
     }
 
+    /**
+     * В виде строки возвращает текущее состояние ленты.
+     * 
+     * @return лента в виде строки
+     */
     public String getTape() {
         return program.tape.toString();
+    }
+
+    /**
+     * Выводит ленту в консоль.
+     */
+    public void printTapeInConsole() {
+        System.out.println(getTape());
+    }
+
+    /**
+     * Выводит ленту в указанный файл.
+     */
+    public void saveRes(String outputPath) {
+        try (PrintWriter out = new PrintWriter(outputPath)) {            
+            out.println(getTape());
+        } catch (IOException e) {
+            System.err.println("Не получилось записать файл: " + e.getMessage());
+        }
     }
 }
