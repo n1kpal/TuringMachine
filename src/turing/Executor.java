@@ -1,8 +1,7 @@
 package turing;
 
 import java.util.Scanner;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
 import java.nio.file.Path;
 
 public class Executor {
@@ -40,18 +39,46 @@ public class Executor {
     /**
      * Выполняет программу пока не перейдет в состояние завершения.
      * 
-     * @return true если завершился переходом на состояние завершения и false при попытке выполнить несуществующую команду.
+     * @throws IllegalStateException если произошла попытка выполнения несуществующей команды
      */
-    public void executeAll() {
+    public void executeAll(PrintWriter stream) {
+        stream.println("Шаг 0:");
+        stream.println(program.tape.toStringLog(program.head.getPosition()));
+        stream.println();
+
+        int cnt = 0;
         while (curState != program.finishState) {
-            if (!execute()) {
-                Character curChar = program.head.getChar();
-                char displayChar = (curChar == null) ? '_' : curChar;
-                    throw new IllegalStateException("не найдена команда для состояния q" + curState + " и символа '" + displayChar + "'"
-                );
+            cnt++;
+            
+            Character curChar = program.head.getChar();
+            if (curChar == null) curChar = '_';
+
+            StateChar key = new StateChar(curState, curChar);
+            Command com = program.table.table.get(key);
+            stream.println("Шаг " + cnt + ":");
+            if (com != null) {
+                stream.println(key.toString() + " -> " + com.toString());
+            } else {
+                stream.println(key.toString() + " -> _");
             }
+
+            if (!execute()) {
+                curChar = program.head.getChar();
+                char displayChar = (curChar == null) ? '_' : curChar;
+                stream.println("не найдена команда для состояния q" + curState + " и символа '" + displayChar + "'");
+                stream.println(program.tape.toString());
+                stream.flush();
+                throw new IllegalStateException("не найдена команда для состояния q" + curState + " и символа '" + displayChar + "'");
+            }
+
+            stream.println(program.tape.toStringLog(program.head.getPosition()));
+            stream.println();
         }
+        stream.println("Программа успешно выполнена");
+        stream.println(program.tape.toString());
+        stream.flush();
     }
+
 
     /**
      * Создает программу из текстового файла путь которого передается в качестве строки. Входной файл должен иметь
@@ -86,6 +113,7 @@ public class Executor {
      * </pre>
      * Порядок столбцов обязательно должен быть таким как в примере.
      * Для завершения программы нужно перевести исполнителя в самое посследнее состояние.
+     * Для обозначения пустого символа используется '_'.
      * 
      * @param inputPath путь к входному файлу
      * @return объект Program сконструированный на основе содержания входного файла.

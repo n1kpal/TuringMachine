@@ -1,7 +1,6 @@
 import turing.Executor;
 
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
 import java.util.Scanner;
 
 public class Main {
@@ -17,16 +16,19 @@ public class Main {
         System.out.println("Куда записывать протокол работы? (введите 'console' или путь файла)");
         String logPath = scan.next();
 
-        boolean inFile = true;
-        if (logPath.equals("console")) {
-            inFile = false;
-        }
-
         scan.close();
 
         try {
             Executor a = new Executor(Executor.makeProgram(inputPath));
-            a.executeAll();
+            
+            PrintWriter stream;
+            if (logPath.equals("console")) {
+                stream = new PrintWriter(System.out);
+            } else {
+                stream = new PrintWriter(new FileOutputStream(logPath));
+            }
+            a.executeAll(stream);
+
             a.printTapeInConsole();
             a.saveRes(outputPath);
         } catch (Exception e) {
@@ -45,6 +47,8 @@ public class Main {
     }
 }
 
-
-// data/input/sum.txt
-// data/output/sum_res.txt
+/*
+data/input/sum.txt
+data/output/sum_res.txt
+data/log/log.txt
+ */

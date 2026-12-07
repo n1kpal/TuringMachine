@@ -6,8 +6,21 @@ enum Direction {
     L, R, N
 }
 
-record StateChar(int state, Character chr) {}
-record Command(int state, Character chr, Direction direction) {}
+record StateChar(int state, Character chr) {
+    @Override
+    public String toString() {
+        char displayChr = (chr == null) ? '_' : chr;
+        return "(q" + state + ", " + displayChr + ")";
+    }
+}
+
+record Command(int state, Character chr, Direction direction) {
+    @Override
+    public String toString() {
+        char displayChr = (chr == null) ? '_' : chr;
+        return "(q" + state + ", " + displayChr + ", " + direction + ")";
+    }
+}
 
 public class CommandTable {
     HashMap<StateChar, Command> table;
