@@ -46,9 +46,3 @@ public class Main {
         }
     }
 }
-
-/*
-data/input/sum.txt
-data/output/sum_res.txt
-data/log/log.txt
- */
