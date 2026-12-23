@@ -1,22 +1,18 @@
 import turing.Executor;
 
 import java.io.*;
-import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Scanner scan = new Scanner(System.in);
+        if (args.length < 3) {
+            System.err.println("Incorrect arguments list");
+            System.exit(1);
+            return;
+        }
 
-        System.out.println("Введите входной файл");
-        String inputPath = scan.next();
-
-        System.out.println("Введите выходной файл");
-        String outputPath = scan.next();
-
-        System.out.println("Куда записывать протокол работы? (введите 'console' или путь файла)");
-        String logPath = scan.next();
-
-        scan.close();
+        String inputPath = args[0];
+        String outputPath = args[1];
+        String logPath = args[2];
 
         try {
             Executor a = new Executor(Executor.makeProgram(inputPath));
